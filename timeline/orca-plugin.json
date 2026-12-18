@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 2,
+  "id": "timeline",
+  "name": "Timeline",
+  "version": "0.1.0",
+  "execution": "sandboxed-ui",
+  "engines": { "orca": ">=1.4.315" },
+  "contributes": {
+    "chatBlocks": [{ "language": "timeline", "entry": "timeline.wasm" }]
+  }
+}
