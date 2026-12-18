@@ -23,3 +23,25 @@ Check **Code** and **Preview**, then copy the block in preview mode. The copied 
 | ![Plain fenced timeline](before.png) | ![Timeline preview](after.png) |
 
 [Light theme](light.png)
+
+## Paired mobile example
+
+Use builds with mobile preview support on both devices. Enable the same plugin on the paired computer. In an assistant reply try this shorter example, which fits a narrow screen.
+
+````markdown
+```timeline
+        {note:0 s}        {note:10 s}  {note:12 s}
+        {note:╷──────────╷─────╷}
+Client  {warn:███████████}     timeout
+Handler {ok:█████████████████}  200 OK
+Retry              {error:└─────▶ duplicate}
+```
+````
+
+These captures show the mobile code block in a 390 px React Native Web fixture with a simulated connection to the host renderer.
+
+| Before | After |
+| --- | --- |
+| ![Mobile source view](mobile-before.png) | ![Mobile timeline preview](mobile-after.png) |
+
+[Mobile light theme](mobile-light.png)
