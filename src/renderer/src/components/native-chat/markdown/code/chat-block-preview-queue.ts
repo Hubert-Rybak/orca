@@ -1,4 +1,4 @@
-import type { ChatBlockPreview } from './plugin-chat-block'
+import type { ChatBlockPreview } from '../../../../../../shared/native-chat/plugin-chat-block'
 
 // At most two active readers/workers even when a long conversation is restored at once.
 const pending = new Set<() => void>()

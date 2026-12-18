@@ -52,6 +52,7 @@ const bundledWorkerEntries = [
   join(ROOT, 'src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts'),
   join(ROOT, 'src/main/workspaces/catalog/worker/worktree-catalog-worker-entry.ts'),
   join(ROOT, 'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts'),
+  join(ROOT, 'src/main/plugins/contributions/plugin-chat-block-worker-entry.ts'),
   join(ROOT, 'src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts')
 ]
 

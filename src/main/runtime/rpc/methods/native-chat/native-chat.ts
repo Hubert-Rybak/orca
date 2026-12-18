@@ -1,3 +1,4 @@
+import { CHAT_BLOCK_METHODS } from './native-chat-blocks'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { recordMobileViewOpened } from '../../../../telemetry/mobile-client-telemetry'
 import type {
@@ -77,6 +78,7 @@ function pageForClient(
 }
 
 export const NATIVE_CHAT_METHODS = [
+  ...CHAT_BLOCK_METHODS,
   defineMethod({
     name: 'nativeChat.readSession',
     permission: 'workspace',

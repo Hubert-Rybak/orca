@@ -21,6 +21,8 @@ export const BUNDLED_BUN_AOT_WORKER_ENTRIES: Readonly<Record<string, string>> = 
     'src/main/workspaces/catalog/worker/worktree-catalog-worker-entry.js',
   'workspace-space-scan-worker-entry.js':
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.js',
+  'plugin-chat-block-worker-entry.js':
+    'src/main/plugins/contributions/plugin-chat-block-worker-entry.js',
   'claude-conversation-fork-worker-entry.js':
     'src/main/claude/transcripts/claude-conversation-fork-worker-entry.js'
 }

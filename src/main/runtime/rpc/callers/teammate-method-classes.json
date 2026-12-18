@@ -1109,6 +1109,8 @@
     "mobileWeb.bundle.localeCatalog",
     "mobileWeb.bundle.manifest",
     "mobileWeb.bundle.range",
+    "nativeChat.blockLanguages",
+    "nativeChat.renderBlock",
     "notifications.getMissedSince",
     "notifications.pushCoverage",
     "notifications.registerPush",

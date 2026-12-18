@@ -6,7 +6,8 @@ export type ChatBlockInput = {
 }
 
 export type ChatBlockRun = { text: string; tone: number; endByte: number }
-export type ChatBlockPreview = { runs: ChatBlockRun[] } | { image: ImageData }
+type ChatBlockImage = { width: number; height: number; rgba: Uint8Array<ArrayBuffer> }
+export type ChatBlockPreview = { runs: ChatBlockRun[] } | { image: ChatBlockImage }
 
 const PAGE_COUNT = 256
 const MAX_TEXT = 64 * 1024
@@ -48,7 +49,7 @@ export async function renderChatBlock(input: ChatBlockInput): Promise<ChatBlockP
   const decoder = new TextDecoder('utf-8', { fatal: true })
   const runs: ChatBlockRun[] = []
   let total = 0
-  let image: ImageData | undefined
+  let image: ChatBlockImage | undefined
   const env = {
     memory,
     text(offset: number, length: number, tone: number) {
@@ -85,11 +86,11 @@ export async function renderChatBlock(input: ChatBlockInput): Promise<ChatBlockP
       ) {
         throw new Error('Invalid image preview')
       }
-      image = new ImageData(
-        new Uint8ClampedArray(memory.buffer, offset, width * height * 4).slice(),
+      image = {
         width,
-        height
-      )
+        height,
+        rgba: new Uint8Array(memory.buffer, offset, width * height * 4).slice()
+      }
     }
   }
   for (const entry of WebAssembly.Module.imports(module)) {

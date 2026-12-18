@@ -8,7 +8,7 @@ import type { DocumentCodeBlockRenderer } from '@/components/comment-markdown/co
 import { NativeChatMarkdownCodeBlockContext } from '../native-chat-markdown-code-block-context'
 import { NativeChatCodeBlock, extractCodeText } from './NativeChatCodeBlock'
 import { requestChatBlockPreview } from './chat-block-preview-queue'
-import type { ChatBlockPreview } from './plugin-chat-block'
+import type { ChatBlockPreview } from '../../../../../../shared/native-chat/plugin-chat-block'
 
 const tones = [
   '',
@@ -23,7 +23,9 @@ function Preview({ value, label }: { value: ChatBlockPreview; label: string }): 
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     if ('image' in value) {
-      canvas.current?.getContext('2d')?.putImageData(value.image, 0, 0)
+      const { rgba, width, height } = value.image
+      const pixels = new ImageData(new Uint8ClampedArray(rgba.buffer), width, height)
+      canvas.current?.getContext('2d')?.putImageData(pixels, 0, 0)
     }
   }, [value])
   return (

@@ -8,7 +8,7 @@ export async function readApprovedChatBlock(
   service: Pick<PluginService, 'findApprovedPlugin'>,
   pluginKey: string,
   language: string
-): Promise<Uint8Array | null> {
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const plugin = service.findApprovedPlugin(pluginKey)
   const block = plugin?.manifest.contributes.chatBlocks.find((entry) => entry.language === language)
   if (!plugin || !block) {

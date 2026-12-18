@@ -28,6 +28,7 @@ export const WORKER_THREAD_ENTRY_NAMES = [
   'cdp-screenshot-stitch-worker-entry',
   'browser-cookie-source-sites-worker-entry',
   ...(['backup', 'writer'] as const).map((kind) => `profile-state-${kind}-worker-entry` as const),
+  'plugin-chat-block-worker-entry',
   'plugin-source-transpile-worker-entry',
   'worktree-catalog-worker-entry'
 ] as const
