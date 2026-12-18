@@ -1,6 +1,8 @@
 import { useNativeChatProseText } from '../../preferences/native-chat-text-settings'
 import { mobileNativeChatMarkdownImageBlock } from './mobile-native-chat-markdown-image-block'
-import { useCallback } from 'react'
+import { useCallback, useContext } from 'react'
+import { ChatBlockClientContext } from '../../../../components/markdown/blocks/mobile-chat-block-preview'
+import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
 import { Text } from 'react-native'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
@@ -40,6 +42,7 @@ export function Prose({
   block,
   text,
   slackMentions = false,
+  assistant,
   userMessage,
   fontScale,
   onLongPress,
@@ -53,6 +56,7 @@ export function Prose({
   text: string
   /** `text` is a Slack message's drawn form: its mention links draw as mentions. */
   slackMentions?: boolean
+  assistant?: boolean
   userMessage?: boolean
   fontScale: number
   /** Assistant prose of a structured chat only. */
@@ -63,6 +67,7 @@ export function Prose({
   /** Android only: routes a long press on a link span to the row's actions sheet. */
   onLongPress?: () => void
 }): React.JSX.Element | null {
+  const { imageSource } = useContext(MobileNativeChatRowOverlaysContext)
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -132,24 +137,26 @@ export function Prose({
       ) : null
     }
     return (
-      <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
-        <MobileNativeChatMarkdown
-          content={
-            renderVisual && (growing || revealing)
-              ? withoutPendingNativeChatVisualDirectiveTail(text)
-              : text
-          }
-          growing={growing || revealing}
-          streaming={growing || revealing}
-          renderVisual={renderVisual}
-          tone="reply"
-          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
-          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
-          {...prose}
-          onLongPress={onLongPress}
-          renderImage={renderImage}
-        />
-      </MobileNativeChatMarkdownRowKeyContext.Provider>
+      <ChatBlockClientContext.Provider value={assistant ? imageSource?.client : undefined}>
+        <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
+          <MobileNativeChatMarkdown
+            content={
+              renderVisual && (growing || revealing)
+                ? withoutPendingNativeChatVisualDirectiveTail(text)
+                : text
+            }
+            growing={growing || revealing}
+            streaming={growing || revealing}
+            renderVisual={renderVisual}
+            tone="reply"
+            // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
+            rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
+            {...prose}
+            onLongPress={onLongPress}
+            renderImage={renderImage}
+          />
+        </MobileNativeChatMarkdownRowKeyContext.Provider>
+      </ChatBlockClientContext.Provider>
     )
   }
   if (isImageRefBlock(block)) {

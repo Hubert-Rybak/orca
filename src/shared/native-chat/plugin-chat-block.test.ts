@@ -32,3 +32,18 @@ it('rejects valid modules that allocate their own memory or table', async () => 
     )
   }
 })
+
+it('copies only the requested RGBA pixels out of the plugin memory', async () => {
+  // Two pixels at offset 0. render calls env.image(0, 2, 1).
+  const module = Uint8Array.from(
+    atob(
+      'AGFzbQEAAAABCgJgA39/fwBgAAACHgIDZW52Bm1lbW9yeQIBgAKAAgNlbnYFaW1hZ2UAAAMCAQEHCgEGcmVuZGVyAAEKDAEKAEEAQQJBARAACwsOAQBBAAsI/wAA/wD/AP8='
+    ),
+    (c) => c.charCodeAt(0)
+  )
+  const output = await renderChatBlock({ ...input, module })
+  expect(output).toEqual({
+    image: { width: 2, height: 1, rgba: new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]) }
+  })
+  expect('image' in output && output.image.rgba.buffer.byteLength).toBe(8)
+})

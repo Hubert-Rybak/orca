@@ -516,6 +516,17 @@ Blocks over 64 KiB, missing or invalid output, traps and timeouts (two seconds i
 loading) leave the source visible. Disabling the plugin restores source without editing
 the conversation. Terminals, user messages, approvals and Markdown files are unaffected.
 
+#### Paired mobile devices
+
+Install and approve the plugin on the computer paired with the phone. For a chat on an SSH
+host, the paired computer still renders the preview. The phone checks the available languages
+and sends only a matching assistant block, its language and the current theme. Plugin code stays
+on the paired computer. The phone displays the same text tones or a PNG up to 384 KiB.
+
+Both ends need mobile preview support. Older versions, disconnected phones and images over
+the transfer limit show the original code. Reopen the chat or reconnect to refresh existing
+previews after changing plugins. The phone caches the language list for up to 30 seconds.
+
 ### MCP servers
 
 `contributes.mcpServers` gives the agents Orca launches on a host your MCP servers, next to the

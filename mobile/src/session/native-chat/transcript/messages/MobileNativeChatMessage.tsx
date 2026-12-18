@@ -266,6 +266,7 @@ function MobileNativeChatMessageImpl({
     ) : (
       <View key={key}>
         <Prose
+          assistant={message.role === 'assistant'}
           rowKey={textKey}
           block={block}
           userMessage={isUser}

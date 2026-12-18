@@ -1,5 +1,5 @@
 import { TextWrap } from 'lucide-react-native'
-import { memo, useContext, useMemo } from 'react'
+import { memo, useContext, useMemo, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { highlightMobileCode } from '../../../files/session-documents/mobile-file-syntax'
@@ -7,7 +7,7 @@ import {
   MobileNativeChatMarkdownRowKeyContext,
   useMobileNativeChatDisclosure
 } from '../../../session/native-chat/transcript/viewport/mobile-native-chat-disclosure-store'
-import { pressedStyle } from '../../../theme/mobile-theme'
+import { pressedStyle, spacing } from '../../../theme/mobile-theme'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { MobileSyntaxSegments } from '../../code-presentation/MobileSyntaxSegments'
 import {
@@ -16,8 +16,17 @@ import {
   paddedIconButton
 } from '../../code-presentation/MobileSourceCopyButton'
 import { scaledMarkdownText, stylesSheet } from '../mobile-markdown-styles'
+import { useChatBlockPreview, type MobileBlockPreview } from './mobile-chat-block-preview'
+import { MobileChatBlockPreview } from './MobileChatBlockPreview'
 import { MarkdownText } from '../mobile-markdown-text'
 import { useThemedStyles } from '../../../theme/themed-styles'
+
+const previewToggle = {
+  paddingHorizontal: spacing.xs,
+  minHeight: spacing.xxl + spacing.xsm * 2,
+  marginVertical: -spacing.xsm,
+  justifyContent: 'center'
+} as const
 
 function countCodeLines(code: string): number {
   let count = 1
@@ -33,6 +42,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   codeText,
   textScale,
   sourceLine,
+  previewEligible = false,
   streaming = false
 }: {
   code: string
@@ -44,6 +54,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   sourceLine?: number
   /** Defer full lowlight highlighting while an open code fence is actively streaming tokens. */
   streaming?: boolean
+  previewEligible?: boolean
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -54,10 +65,22 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
     rowKey && sourceLine !== undefined ? `code-wrap:${rowKey}:${sourceLine}` : undefined,
     false
   )
+  const preview = useChatBlockPreview(previewEligible ? language : undefined, code)
+  const [failed, setFailed] = useState<MobileBlockPreview>()
+  const canPreview = preview !== null && preview !== failed
+  const [source, setSource] = useMobileNativeChatDisclosure(
+    rowKey === undefined || sourceLine === undefined
+      ? undefined
+      : `plugin-code-source:${rowKey}:${sourceLine}`,
+    false
+  )
+  const showing = canPreview && !source
   const segments = useMemo(
     () =>
-      !streaming && language ? highlightMobileCode(code, language.toLowerCase()).segments : null,
-    [code, language, streaming]
+      !showing && !streaming && language
+        ? highlightMobileCode(code, language.toLowerCase()).segments
+        : null,
+    [code, language, streaming, showing]
   )
   const lineNumbers = useMemo(
     () => Array.from({ length: countCodeLines(code) }, (_, index) => index + 1).join('\n'),
@@ -79,10 +102,25 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
     <View style={styles.codeBlock}>
       <View style={styles.codeHeader}>
         <Text numberOfLines={1} style={styles.codeLanguage}>
-          {language || t('components.markdownBlocks.codeLabel', 'Code')}
+          {showing && preview
+            ? preview.name
+            : language || t('components.markdownBlocks.codeLabel', 'Code')}
         </Text>
         <View style={styles.codeActions}>
-          {code ? (
+          {canPreview ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSource(!source)}
+              style={({ pressed }) => [previewToggle, pressed && pressedStyle]}
+            >
+              <Text numberOfLines={1} style={styles.codeLanguage}>
+                {source
+                  ? t('components.markdownBlocks.preview', 'Preview')
+                  : t('components.markdownBlocks.codeLabel', 'Code')}
+              </Text>
+            </Pressable>
+          ) : null}
+          {code && !showing ? (
             <Pressable
               style={({ pressed }) => [paddedIconButton, pressed && pressedStyle]}
               accessibilityRole="button"
@@ -108,22 +146,30 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
           ) : null}
         </View>
       </View>
-      <View style={[styles.codeBody, wrapped && styles.codeBodyWrapped]}>
-        {/* A separate column, so selecting or copying the code never picks up line numbers.
+      {showing && preview ? (
+        <MobileChatBlockPreview
+          preview={preview}
+          metrics={metrics}
+          onError={() => setFailed(preview)}
+        />
+      ) : (
+        <View style={[styles.codeBody, wrapped && styles.codeBodyWrapped]}>
+          {/* A separate column, so selecting or copying the code never picks up line numbers.
             Wrapped lines would drift from it, so wrapping drops it. */}
-        {code && !wrapped ? (
-          <Text selectable={false} aria-hidden style={[metrics, styles.codeLineNumbers]}>
-            {lineNumbers}
-          </Text>
-        ) : null}
-        {wrapped ? (
-          lines
-        ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {lines}
-          </ScrollView>
-        )}
-      </View>
+          {code && !wrapped ? (
+            <Text selectable={false} aria-hidden style={[metrics, styles.codeLineNumbers]}>
+              {lineNumbers}
+            </Text>
+          ) : null}
+          {wrapped ? (
+            lines
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {lines}
+            </ScrollView>
+          )}
+        </View>
+      )}
     </View>
   )
 })

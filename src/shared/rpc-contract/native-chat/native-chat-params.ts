@@ -55,3 +55,11 @@ export const NativeChatUnsubscribe = lazyZodSchema(() =>
 )
 
 export const MOBILE_NATIVE_CHAT_MAX_WINDOW = 2000
+
+export const NativeChatRenderBlock = lazyZodSchema(() =>
+  z.strictObject({
+    language: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/),
+    source: z.string().min(1).max(65536),
+    dark: z.boolean()
+  })
+)

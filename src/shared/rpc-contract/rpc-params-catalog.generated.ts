@@ -774,7 +774,11 @@ import {
   McpServerUpdate,
   McpServersList
 } from './mcp-servers-params'
-import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
+import {
+  NativeChatRenderBlock,
+  NativeChatSession,
+  NativeChatUnsubscribe
+} from './native-chat/native-chat-params'
 import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
@@ -2238,7 +2242,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'mobileWeb.bundle.localeCatalog': MobileWebBundleLocaleCatalogParamsSchema,
   'mobileWeb.bundle.manifest': null,
   'mobileWeb.bundle.range': MobileWebBundleChunkParamsSchema,
+  'nativeChat.blockLanguages': null,
   'nativeChat.readSession': NativeChatSession,
+  'nativeChat.renderBlock': NativeChatRenderBlock,
   'nativeChat.subscribe': NativeChatSession,
   'nativeChat.unsubscribe': NativeChatUnsubscribe,
   'network.browserTunnel': BrowserNetworkTunnelAttachParams,

@@ -104,6 +104,7 @@ function renderCode(node: Code, key: number, ctx: MarkdownBlockContext): ReactNo
         codeText={ctx.styles.codeText}
         textScale={ctx.textScale}
         sourceLine={node.position?.start.line}
+        previewEligible={closed && !ctx.growing}
         streaming={ctx.growing && !closed}
       />
     )
